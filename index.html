@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteamTools Premium</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --bg-panel: #151821;
+            --bg-hover: #1e222d;
+            --accent: #45a29e;
+            --accent-hover: #66fcf1;
+            --text-main: #ffffff;
+            --text-muted: #8b8e99;
+            --error: #ff4a4a;
+            --success: #00ff00;
+        }
+
+        /* --- THEMES --- */
+        body.theme-cyberpunk {
+            --bg-dark: #050510; --bg-panel: #0d0d1a; --bg-hover: #1a1a33;
+            --accent: #ff00ff; --accent-hover: #00ffff; 
+            --text-main: #e0e0ff; --text-muted: #8888aa; --error: #ff3333; --success: #33ff33;
+        }
+        body.theme-windows {
+            --bg-dark: #f3f3f3; --bg-panel: #ffffff; --bg-hover: #e5e5e5;
+            --accent: #0067c0; --accent-hover: #005a9e;
+            --text-main: #000000; --text-muted: #5c5c5c; --error: #c50f1f; --success: #107c10;
+        }
+        body.theme-windows * { font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif !important; }
+        body.theme-windows .game-card { box-shadow: 0 2px 4px rgba(0,0,0,0.1); border: 1px solid #d1d1d1; }
+        body.theme-windows .game-card:hover { border-color: var(--accent); box-shadow: 0 4px 8px rgba(0,0,0,0.2); transform: translateY(-2px); }
+        body.theme-windows input, body.theme-windows select { background: #ffffff; color: #000; border: 1px solid #8a8886; border-radius: 4px; }
+        body.theme-windows header { border-bottom: 1px solid #e5e5e5; background: #ffffff; }
+        body.theme-windows .sidebar { border-right: 1px solid #e5e5e5; background: #f3f3f3; }
+        body.theme-windows .nav-btn:hover, body.theme-windows .nav-btn.active { background: #e5e5e5; color: #000; }
+        body.theme-windows .modal-content { border: 1px solid #ccc; box-shadow: 0 8px 32px rgba(0,0,0,0.2); background: #ffffff; }
+        body.theme-windows button { border-radius: 4px; font-weight: 500; }
+        body.theme-windows .gen-container { background: #ffffff; border-color: #d1d1d1; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        body.theme-dracula {
+            --bg-dark: #282a36; --bg-panel: #44475a; --bg-hover: #6272a4;
+            --accent: #ff79c6; --accent-hover: #bd93f9;
+            --text-main: #f8f8f2; --text-muted: #6272a4; --error: #ff5555; --success: #50fa7b;
+        }
+        body.theme-slate {
+            --bg-dark: #313338; --bg-panel: #2b2d31; --bg-hover: #404249;
+            --accent: #5865F2; --accent-hover: #4752C4;
+            --text-main: #f2f3f5; --text-muted: #949ba4; --error: #da373c; --success: #23a559;
+        }
+        body.theme-terminal {
+            --bg-dark: #000000; --bg-panel: #0a0a0a; --bg-hover: #111111;
+            --accent: #00ff00; --accent-hover: #00cc00;
+            --text-main: #00ff00; --text-muted: #007700; --error: #ff0000; --success: #00ff00;
+        }
+        body.theme-terminal * { font-family: 'Courier New', Courier, monospace !important; letter-spacing: 0.5px; }
+        body.theme-terminal .game-card { border-radius: 0; border: 1px solid #005500; }
+        body.theme-terminal button, body.theme-terminal input, body.theme-terminal select { border-radius: 0; }
+
+        body.theme-solarized {
+            --bg-dark: #002b36; --bg-panel: #073642; --bg-hover: #586e75;
+            --accent: #2aa198; --accent-hover: #268bd2;
+            --text-main: #839496; --text-muted: #657b83; --error: #dc322f; --success: #859900;
+        }
+        body.theme-nord {
+            --bg-dark: #2e3440; --bg-panel: #3b4252; --bg-hover: #434c5e;
+            --accent: #88c0d0; --accent-hover: #81a1c1;
+            --text-main: #eceff4; --text-muted: #d8dee9; --error: #bf616a; --success: #a3be8c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a24 100%); }
+        .login-box { background: var(--bg-panel); padding: 40px; border-radius: 12px; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 1px solid #2a2d38; }
+        .login-box h1 { margin-bottom: 10px; color: var(--accent-hover); }
+        .login-box p { color: var(--text-muted); margin-bottom: 30px; }
+        
+        button { background: var(--accent); color: #000; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+        button:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        button:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
+
+        /* --- MAIN APP LAYOUT --- */
+        #main-app { display: none; width: 100%; height: 100%; }
+
+        .sidebar { width: 250px; background-color: var(--bg-panel); display: flex; flex-direction: column; border-right: 1px solid #2a2d38; }
+        .logo-area { padding: 20px; font-size: 20px; font-weight: bold; color: var(--accent-hover); border-bottom: 1px solid #2a2d38; letter-spacing: 1px; }
+        .nav-btn { padding: 15px 20px; background: transparent; color: var(--text-muted); text-align: left; border-radius: 0; font-weight: 500; border-left: 3px solid transparent; }
+        .nav-btn:hover { background: var(--bg-hover); color: var(--text-main); transform: none; }
+        .nav-btn.active { background: var(--bg-hover); color: var(--text-main); border-left: 3px solid var(--accent); }
+        .user-profile { margin-top: auto; padding: 20px; background: rgba(0,0,0,0.2); display: flex; align-items: center; gap: 12px; border-top: 1px solid #2a2d38; }
+        .user-profile img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-weight: bold; font-size: 14px; }
+        .elite-badge { color: #ffd700; font-size: 12px; font-weight: bold; display: none; }
+        #logout-btn { padding: 4px 8px; font-size: 11px; margin-top: 4px; background: #333; color: #fff; }
+        #logout-btn:hover { background: var(--error); }
+
+        .content { flex: 1; display: flex; flex-direction: column; background: var(--bg-dark); position: relative; }
+        header { height: 60px; display: flex; align-items: center; justify-content: flex-end; padding: 0 20px; background: var(--bg-panel); border-bottom: 1px solid #2a2d38; }
+        .status-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.3); padding: 6px 12px; border-radius: 20px; font-size: 12px; border: 1px solid #2a2d38; }
+        .dot { width: 8px; height: 8px; background: var(--error); border-radius: 50%; }
+        .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+        .tab-content { display: none; padding: 30px; height: calc(100vh - 60px); overflow-y: auto; }
+        .tab-content.active { display: block; }
+
+        /* --- VAULT TAB --- */
+        .search-container { display: flex; gap: 15px; margin-bottom: 30px; }
+        input[type="text"] { flex: 1; padding: 12px 20px; background: var(--bg-panel); border: 1px solid #2a2d38; border-radius: 8px; color: var(--text-main); font-size: 16px; outline: none; transition: border-color 0.2s; }
+        input[type="text"]:focus { border-color: var(--accent); }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .game-card { background: var(--bg-panel); border-radius: 8px; overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid #2a2d38; }
+        .game-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(69, 162, 158, 0.2); border-color: var(--accent); }
+        .game-card img { width: 100%; height: 120px; object-fit: cover; }
+        .game-card .info { padding: 15px; }
+        .game-card h4 { font-size: 14px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .game-card p { font-size: 12px; color: var(--text-muted); }
+
+        /* --- GENERATOR & SETTINGS TABS --- */
+        .gen-container { max-width: 600px; margin: 0 auto; background: var(--bg-panel); padding: 30px; border-radius: 12px; border: 1px solid #2a2d38; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 13px; font-weight: bold; }
+        select { width: 100%; padding: 12px; background: var(--bg-dark); border: 1px solid #2a2d38; color: var(--text-main); border-radius: 6px; outline: none; }
+        .gen-btn { width: 100%; padding: 15px; font-size: 18px; margin-top: 10px; }
+        
+        #gen-status, #detail-status { margin-top: 15px; text-align: center; font-size: 14px; min-height: 20px; font-weight: 500; }
+        .success-text { color: var(--success); }
+        .error-text { color: var(--error); }
+        .limit-text { font-size: 13px; color: var(--text-muted); text-align: center; margin-top: 8px; font-weight: 500; }
+
+        /* --- MODALS --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 100; align-items: center; justify-content: center; }
+        .modal-content { background: var(--bg-panel); width: 90%; max-width: 600px; border-radius: 12px; padding: 30px; border: 1px solid #2a2d38; position: relative; }
+        .close-btn { position: absolute; top: 15px; right: 20px; background: none; color: var(--text-muted); font-size: 24px; cursor: pointer; padding: 0; }
+        .close-btn:hover { color: var(--text-main); transform: none; }
+        
+        .modal-header-img { width: 100%; border-radius: 8px; margin-bottom: 20px; max-height: 200px; object-fit: cover; }
+        .modal-title { font-size: 24px; color: var(--accent-hover); margin-bottom: 5px; }
+        .modal-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; font-family: monospace; }
+        .modal-desc { font-size: 14px; line-height: 1.5; color: var(--text-muted); margin-bottom: 25px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; }
+
+        .button-row { display: flex; gap: 10px; margin-top: 20px; }
+        .button-row button { flex: 1; }
+        .btn-secondary { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-secondary:hover { background: rgba(69, 162, 158, 0.1); }
+        .btn-danger { background: var(--error); color: white; }
+        .btn-danger:hover { background: #ff2a2a; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #2a2d38; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>SteamTools</h1>
+            <p>Premium Manifest Injection Engine</p>
+            <button id="login-btn">Login with Discord</button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <nav class="sidebar">
+            <div class="logo-area">SteamTools</div>
+            <button class="nav-btn active" data-target="tab-vault">🎮 Game Vault</button>
+            <button class="nav-btn" data-target="tab-generator">⚡ Manual Injector</button>
+            <button class="nav-btn" data-target="tab-settings">⚙️ Settings</button>
+            
+            <div class="user-profile">
+                <img id="user-avatar" src="" alt="Avatar">
+                <div class="user-info">
+                    <span id="user-name" class="user-name">User</span>
+                    <span id="elite-badge" class="elite-badge">💎 ELITE</span>
+                    <button id="logout-btn">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="content">
+            <header>
+                <div class="status-pill">
+                    <div id="db-dot" class="dot"></div>
+                    <span id="db-text">Database Connecting...</span>
+                </div>
+            </header>
+
+            <!-- VAULT TAB -->
+            <div id="tab-vault" class="tab-content active">
+                <div class="search-container">
+                    <input type="text" id="vault-search" placeholder="Search 66,000+ Steam Games...">
+                    <button id="request-btn" class="btn-secondary">Request Game</button>
+                </div>
+                <div id="vault-grid" class="grid"></div>
+            </div>
+
+            <!-- MANUAL GENERATOR TAB -->
+            <div id="tab-generator" class="tab-content">
+                <div class="gen-container">
+                    <h2 style="margin-bottom: 25px; color: var(--accent-hover);">Manual Injection</h2>
+                    <div class="input-group">
+                        <label>Steam App ID</label>
+                        <input type="text" id="app-id" placeholder="e.g. 730 (for CS:GO)">
+                    </div>
+                    <div class="input-group">
+                        <label>Target Steam Installation</label>
+                        <select id="steam-paths">
+                            <option>Detecting Steam libraries...</option>
+                        </select>
+                    </div>
+                    <button id="generate-btn" class="gen-btn">EXECUTE INJECTION</button>
+                    <div id="gen-status"></div>
+                    <div id="gen-remaining" class="limit-text"></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="tab-settings" class="tab-content">
+                <div class="gen-container">
+                    <h2 style="margin-bottom: 25px; color: var(--accent-hover);">App Settings</h2>
+                    <div class="input-group">
+                        <label>Application Theme</label>
+                        <select id="theme-selector">
+                            <option value="default">Midnight Dark (Default)</option>
+                            <option value="cyberpunk">Cyberpunk Neon</option>
+                            <option value="windows">Windows Native (Light)</option>
+                            <option value="dracula">Dracula (Purple/Pink)</option>
+                            <option value="slate">Slate (Modern Interface)</option>
+                            <option value="terminal">Terminal Mode (Hacker)</option>
+                            <option value="solarized">Solarized Dark</option>
+                            <option value="nord">Nord (Arctic Blue)</option>
+                        </select>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+                            Changes the visual appearance of the application. The "Windows Native" theme removes the gaming aesthetic for a clean, professional look.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- GAME DETAILS MODAL -->
+    <div id="game-details-modal" class="modal">
+        <div class="modal-content">
+            <button id="close-details-btn" class="close-btn">×</button>
+            <img id="detail-img" class="modal-header-img" src="" alt="Game Header" style="display: none;">
+            <h2 id="detail-title" class="modal-title">Game Title</h2>
+            <div id="detail-appid" class="modal-subtitle">App ID: 000000</div>
+            <div id="detail-desc" class="modal-desc">Loading description...</div>
+            <div class="input-group">
+                <label>Select Installation Path</label>
+                <select id="detail-steam-path"><option>Detecting...</option></select>
+            </div>
+            <button id="detail-inject-btn" class="gen-btn">INJECT GAME</button>
+            <div id="detail-status"></div>
+            <div id="detail-remaining" class="limit-text"></div>
+        </div>
+    </div>
+
+    <!-- REQUEST GAME MODAL -->
+    <div id="request-modal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <button id="close-request-btn" class="close-btn">×</button>
+            <h2 style="color: var(--accent-hover); margin-bottom: 10px;">Request a Game</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Enter the Steam App ID of the game you want the team to add to the Vault.</p>
+            
+            <div class="input-group">
+                <label>Steam App ID</label>
+                <input type="text" id="request-app-id" placeholder="e.g. 1091500">
+            </div>
+            
+            <button id="submit-request-btn" class="gen-btn">Submit Request</button>
+            <div id="request-status" class="limit-text" style="margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <!-- RESTART STEAM MODAL -->
+    <div id="restart-modal" class="modal">
+        <div class="modal-content" style="text-align: center; max-width: 400px;">
+            <h2 style="color: var(--success); margin-bottom: 10px;">Injection Successful!</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">You must restart Steam completely for the manifest changes to take effect.</p>
+            <div class="button-row">
+                <button id="btn-restart-later" class="btn-secondary">Later</button>
+                <button id="btn-restart-now" class="btn-danger">Restart Steam Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
