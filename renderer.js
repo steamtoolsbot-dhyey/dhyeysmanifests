@@ -33,7 +33,7 @@ function switchTab(tabId) {
 
 navButtons.forEach(btn => btn.addEventListener('click', (e) => switchTab(e.currentTarget.getAttribute('data-target'))));
 
-// --- 2. AUTH FLOW ---
+// --- 2. AUTH & STATUS FLOW ---
 function unlockApp(userData) {
     currentUserData = userData;
     loginScreen.style.display = 'none';
@@ -60,7 +60,19 @@ logoutBtn.addEventListener('click', lockApp);
 ipcRenderer.on('auth-success', (event, userData) => { localStorage.setItem('steamtools_user', JSON.stringify(userData)); unlockApp(userData); });
 
 ipcRenderer.on('db-status', (event, status) => {
-    if (status === 'connected') { dbDot.classList.add('online'); dbText.innerText = 'Online'; dbText.style.color = 'var(--success)'; }
+    if (status === 'connected') { 
+        dbDot.classList.add('online'); 
+        dbText.innerText = 'Online'; 
+        dbText.style.color = 'var(--success)'; 
+    }
+});
+
+// NEW: Auto-Update Status Listener
+ipcRenderer.on('update-status', (event, message) => {
+    dbDot.style.background = 'var(--accent-hover)';
+    dbDot.style.boxShadow = '0 0 8px var(--accent-hover)';
+    dbText.innerText = message;
+    dbText.style.color = 'var(--accent-hover)';
 });
 
 // --- 3. STEAM PATHS ---
@@ -155,7 +167,7 @@ async function openGameDetails(game) {
 
 document.getElementById('close-details-btn').addEventListener('click', () => detailsModal.style.display = 'none');
 
-// --- 6. REQUEST GAME MODAL (CLEANED - NO UPLOADS) ---
+// --- 6. REQUEST GAME MODAL ---
 const requestModal = document.getElementById('request-modal');
 const reqStatus = document.getElementById('request-status');
 const reqInput = document.getElementById('request-app-id');

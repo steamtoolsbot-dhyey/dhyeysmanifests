@@ -9,6 +9,7 @@ const axios = require('axios');
 const { Sequelize, DataTypes, Op } = require('sequelize');
 const AdmZip = require('adm-zip');
 const https = require('https');
+const { autoUpdater } = require('electron-updater'); // <--- AUTO UPDATER ADDED
 
 // ==========================================
 // 0. SECURITY & NETWORK BYPASS
@@ -116,7 +117,6 @@ ipcMain.handle('get-vault-games', async () => {
 
         const vaultGames = await Promise.all(appIds.map(async (id) => {
             let finalName = offlineGameDB[id];
-            
             if (!finalName) {
                 try {
                     const res = await axios.get(`https://store.steampowered.com/api/appdetails?appids=${id}`, { headers: spoofedHeaders, httpsAgent: secureAgent, timeout: 5000 });
@@ -128,12 +128,7 @@ ipcMain.handle('get-vault-games', async () => {
                     } catch (e2) {}
                 }
             }
-
-            return {
-                appId: id,
-                name: finalName || `Unknown Game (${id})`,
-                image: `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`
-            };
+            return { appId: id, name: finalName || `Unknown Game (${id})`, image: `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg` };
         }));
 
         return vaultGames;
@@ -144,7 +139,6 @@ ipcMain.handle('search-games', async (event, query) => {
     try {
         const targetUrl = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`;
         let data = null;
-
         try {
             const res = await axios.get(targetUrl, { headers: spoofedHeaders, httpsAgent: secureAgent, timeout: 8000 });
             data = res.data;
@@ -153,13 +147,8 @@ ipcMain.handle('search-games', async (event, query) => {
             const proxyRes = await axios.get(proxyUrl, { headers: spoofedHeaders, httpsAgent: secureAgent, timeout: 12000 });
             data = proxyRes.data;
         }
-
         if (data && data.items) {
-            return data.items.map(item => ({
-                appId: item.id.toString(),
-                name: item.name,
-                image: `https://cdn.cloudflare.steamstatic.com/steam/apps/${item.id}/header.jpg`
-            }));
+            return data.items.map(item => ({ appId: item.id.toString(), name: item.name, image: `https://cdn.cloudflare.steamstatic.com/steam/apps/${item.id}/header.jpg` }));
         }
         return [];
     } catch (err) { return []; }
@@ -176,11 +165,7 @@ ipcMain.handle('get-game-details', async (event, appId) => {
             const res = await axios.get(proxyUrl, { httpsAgent: secureAgent, timeout: 10000 });
             if (res.data[appId].success) data = res.data[appId].data;
         }
-        
-        if (data) {
-            data.header_image = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
-            return data;
-        }
+        if (data) { data.header_image = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`; return data; }
         return null;
     } catch (error) { return null; }
 });
@@ -195,13 +180,9 @@ ipcMain.handle('generate-lua', async (event, { appId, steamPath, userId, isElite
         let remainingGens = "Unlimited"; 
         
         if (config && config.limitEnabled && !isElite) {
-            const limitCount = 10;
-            const limitHours = 24;
-            const cutoff = Date.now() - (limitHours * 60 * 60 * 1000);
-            
+            const limitCount = 10; const limitHours = 24; const cutoff = Date.now() - (limitHours * 60 * 60 * 1000);
             limitRecord = await UserLimit.findOne({ where: { userId } });
             if (!limitRecord) limitRecord = await UserLimit.create({ userId, uses: [] });
-            
             limitRecord.uses = limitRecord.uses.filter(ts => ts > cutoff);
             
             if (limitRecord.uses.length >= limitCount) {
@@ -210,13 +191,11 @@ ipcMain.handle('generate-lua', async (event, { appId, steamPath, userId, isElite
                 const mins = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
                 return { success: false, message: `⏳ Daily Limit Reached (10/10)! Try again in ${hrs}h ${mins}m.`, remaining: 0 };
             }
-            
             remainingGens = limitCount - (limitRecord.uses.length + 1); 
         }
 
         const gameGenKey = process.env.GAMEGEN_KEY;
         if (!gameGenKey) return { success: false, message: "❌ API Key Missing in .env!" };
-
         const gamegenHeaders = { 'X-API-Key': gameGenKey, 'Authorization': `Bearer ${gameGenKey}`, 'User-Agent': 'SteamToolsLauncher/1.0', 'Accept': 'application/json', 'Content-Type': 'application/json' };
         
         const ggRes = await axios.get(`https://gamegen.lol/api/${gameGenKey}/generate/${appId}`, { headers: gamegenHeaders, timeout: 15000, httpsAgent: secureAgent });
@@ -239,11 +218,7 @@ ipcMain.handle('generate-lua', async (event, { appId, steamPath, userId, isElite
                     }
                 });
                 
-                if (limitRecord && config && config.limitEnabled && !isElite) { 
-                    limitRecord.uses = [...limitRecord.uses, Date.now()]; 
-                    await limitRecord.save(); 
-                }
-                
+                if (limitRecord && config && config.limitEnabled && !isElite) { limitRecord.uses = [...limitRecord.uses, Date.now()]; await limitRecord.save(); }
                 return { success: true, message: `✅ Injected successfully!`, remaining: remainingGens };
             } catch (unzipError) { return { success: false, message: `❌ Failed to inject. Make sure Steam is closed.` }; }
         } else { return { success: false, message: "❌ Game not found in API database." }; }
@@ -264,25 +239,18 @@ ipcMain.handle('send-game-request', async (event, { appId, userId, username }) =
         
         try {
             const res = await axios.get(`https://store.steampowered.com/api/appdetails?appids=${appId}`, { headers: spoofedHeaders, httpsAgent: secureAgent, timeout: 5000 });
-            if (res.data[appId] && res.data[appId].success) {
-                gameName = res.data[appId].data.name;
-            }
+            if (res.data[appId] && res.data[appId].success) { gameName = res.data[appId].data.name; }
         } catch (e) {}
 
         const payload = { appId, userId, username, gameName, bannerUrl };
 
         await axios.post(`${botApiUrl}/api/request-game`, payload, {
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${appSecret}`
-            },
-            timeout: 10000
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${appSecret}` },
+            timeout: 60000 
         });
 
         return { success: true, message: "✅ Request sent to the team successfully!" };
-    } catch (error) {
-        return { success: false, message: "❌ Failed to reach the Discord Bot." };
-    }
+    } catch (error) { return { success: false, message: "❌ Failed to reach the Discord Bot." }; }
 });
 
 // ==========================================
@@ -295,7 +263,6 @@ ipcMain.handle('restart-steam', async () => {
         shell.openExternal('steam://open/main'); return { success: true };
     } catch (error) { return { success: false }; }
 });
-ipcMain.handle('open-discord', () => { shell.openExternal('https://discord.com/channels/1496378683475099648/1496378686977478752'); });
 ipcMain.handle('get-steam-paths', () => getSteamLibraries());
 
 function createWindow() {
@@ -303,6 +270,27 @@ function createWindow() {
     mainWindow.loadFile('index.html');
     sequelize.authenticate().then(() => mainWindow.webContents.send('db-status', 'connected')).catch(() => {});
 }
-app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
+
+app.whenReady().then(() => { 
+    createWindow(); 
+    
+    // --- AUTO UPDATER ENGINE ---
+    try {
+        autoUpdater.checkForUpdatesAndNotify();
+        
+        autoUpdater.on('update-available', () => {
+            if (mainWindow) mainWindow.webContents.send('update-status', 'Update found! Downloading...');
+        });
+
+        autoUpdater.on('update-downloaded', () => {
+            if (mainWindow) mainWindow.webContents.send('update-status', 'Installing update in 3s...');
+            setTimeout(() => { autoUpdater.quitAndInstall(false, true); }, 3000);
+        });
+    } catch (e) {
+        console.error("Auto-updater failed to start", e);
+    }
+
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); 
+});
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 ipcMain.handle('login-discord', () => { shell.openExternal(`https://discord.com/api/oauth2/authorize?client_id=${process.env.DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(process.env.DISCORD_REDIRECT_URI)}&response_type=code&scope=identify`); });

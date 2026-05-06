@@ -1,5 +1,5 @@
 {
-  "name": "steamtools-client",
+  "name": "dhyeys-manifests",
   "version": "1.0.0",
   "description": "Premium Steam Manifest Injector",
   "main": "main.js",
@@ -13,6 +13,7 @@
     "adm-zip": "^0.5.10",
     "axios": "^1.6.0",
     "dotenv": "^16.4.5",
+    "electron-updater": "^6.1.8",
     "express": "^4.19.2",
     "pg": "^8.11.5",
     "pg-hstore": "^2.3.4",
@@ -23,18 +24,17 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.steamtools.client",
-    "productName": "SteamTools",
+    "appId": "com.dhyey.manifests",
+    "productName": "Dhyey's Manifests",
     "publish": [{
       "provider": "github",
-      "owner": "steamtoolsbot-dhyey", 
-      "repo": "dhyeysmanifests"
+      "owner": "YourGitHubUsername",
+      "repo": "steamtools-client"
     }],
     "files": [
       "**/*",
       ".env"
     ],
-  
     "directories": {
       "output": "release"
     },
